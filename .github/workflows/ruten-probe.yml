@@ -1,0 +1,34 @@
+name: ruten-probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ruten-tool/scripts/probe.py
+      - .github/workflows/ruten-probe.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ruten-data
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: mkdir -p ruten-tool/data && python ruten-tool/scripts/probe.py ruten-tool/data/probe.json
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898579+github-actions[bot]@users.noreply.github.com"
+          git add ruten-tool/data/probe.json
+          git commit -m "Update Ruten probe result" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
