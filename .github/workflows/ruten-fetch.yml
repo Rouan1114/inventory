@@ -1,0 +1,40 @@
+name: ruten-fetch
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 23 * * *'
+    - cron: '47 5 * * *'
+  push:
+    branches: [main]
+    paths:
+      - ruten-tool/scripts/fetch.py
+      - .github/workflows/ruten-fetch.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ruten-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python ruten-tool/scripts/fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898579+github-actions[bot]@users.noreply.github.com"
+          git add ruten-tool/data
+          git commit -q -m "Update Ruten data" || exit 0
+          for i in 1 2 3; do
+            git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1
