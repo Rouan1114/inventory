@@ -11,12 +11,80 @@ import fetch_store as fs
 import fill_sheet as F
 
 
+import urllib.error
+import urllib.parse
+import urllib.request
+
+_orig_get = fs.get
+PROXY = ''
+
+
 class Offline(Exception):
     pass
 
 
 def _offline(*args, **kwargs):
     raise Offline('網頁版不直接連線露天')
+
+
+class _Resp:
+    def __init__(self, body, status):
+        self._body = body
+        self.status = status
+
+    def read(self):
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def _xhr_urlopen(req, timeout=None, **kwargs):
+    from js import XMLHttpRequest
+    url = req.full_url if hasattr(req, 'full_url') else str(req)
+    x = XMLHttpRequest.new()
+    x.open('GET', PROXY + '?u=' + urllib.parse.quote(url, safe=''), False)
+    try:
+        x.send(None)
+    except Exception as e:
+        raise urllib.error.URLError(f'轉接服務連不上：{e}')
+    status = int(x.status)
+    if status == 0:
+        raise urllib.error.URLError('轉接服務連不上')
+    if status != 200:
+        hdrs = {}
+        ra = x.getResponseHeader('Retry-After')
+        if ra:
+            hdrs['Retry-After'] = str(ra)
+        raise urllib.error.HTTPError(url, status, f'HTTP {status}', hdrs, None)
+    return _Resp(str(x.responseText).encode('utf-8'), status)
+
+
+class _SyncExecutor:
+    def __init__(self, *a, **k):
+        pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def map(self, fn, *iterables):
+        return [fn(*args) for args in zip(*iterables)]
+
+
+def enable_live(proxy):
+    global PROXY
+    PROXY = proxy.rstrip('/')
+    import concurrent.futures
+    concurrent.futures.ThreadPoolExecutor = _SyncExecutor
+    urllib.request.urlopen = _xhr_urlopen
+    fs.get = _orig_get
+    F.fetch_desc = _orig_fetch_desc
 
 
 fs.get = _offline
@@ -88,13 +156,42 @@ def live_search(row, cache):
     name = row['name']
     if name in cache:
         return cache[name]
-    found = LivePool()
+    keys = search_keys(name)
+    local = []
     seen = set()
-    for k in search_keys(name):
+    for k in keys:
         for it in local_search(k):
             if it['id'] not in seen:
                 seen.add(it['id'])
-                found.append(dict(it))
+                local.append(dict(it))
+    if not PROXY:
+        found = LivePool(local)
+        cache[name] = found
+        return found
+    found = LivePool()
+    try:
+        ids = [it['id'] for it in local[:40]]
+        if ids:
+            found.extend(it for it in fs.details(ids) if it.get('available', True))
+    except Exception:
+        pass
+    if best(row, found)[0] is None:
+        have = {it['id'] for it in found}
+        asked = set(seen)
+        for k in keys[:7]:
+            try:
+                d = fs.get(fs.SEARCH, {'sort': 'rnk/dc', 'limit': 20, 'offset': 1, 'q': k})
+                ids = [r['Id'] for r in d.get('Rows') or [] if r['Id'] not in asked]
+                if not ids:
+                    continue
+                asked.update(ids)
+                new = [it for it in fs.details(ids) if it.get('available', True) and it['id'] not in have]
+                have.update(it['id'] for it in new)
+                found.extend(new)
+                if best(row, found)[0] is not None:
+                    break
+            except Exception:
+                break
     cache[name] = found
     return found
 
@@ -148,15 +245,23 @@ def fetch_desc(ids):
     return {i: DESC.get(i, (None, None)) for i in ids}
 
 
+_orig_fetch_desc = F.fetch_desc
 F.live_search = live_search
 F.best = best
 F.fetch_desc = fetch_desc
+
+
+def disable_live():
+    global PROXY
+    PROXY = ''
+    fs.get = _offline
+    F.fetch_desc = fetch_desc
 
 
 def run(src, dst, store_path, overwrite, log):
     for p in glob.glob(os.path.join(os.path.dirname(dst), '*')):
         if p != src:
             os.remove(p)
-    res = F.run(src, dst, items=store_path, overwrite=overwrite, log=log, add_new=True)
+    res = F.run(src, dst, items=None if PROXY else store_path, overwrite=overwrite, log=log, add_new=True)
     outputs = [p for p in glob.glob(os.path.join(os.path.dirname(dst), '*')) if p != src]
     return json.dumps({'res': res, 'outputs': outputs}, ensure_ascii=False, default=str)

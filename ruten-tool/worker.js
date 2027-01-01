@@ -48,11 +48,12 @@ self.onmessage = async (e) => {
     const src = '/work/' + base + '.xlsx';
     const dst = '/work/' + base + '_已更新.xlsx';
     py.FS.writeFile(src, new Uint8Array(msg.bytes));
-    post('phase', { key: 'run', text: '比對、填表中…' });
+    if (!msg.proxy) post('phase', { key: 'run', text: '比對、填表中…' });
     py.globals.set('js_log', (m) => post('log', { text: String(m) }));
-    py.globals.set('args', py.toPy({ src, dst, overwrite: !!msg.overwrite }));
+    py.globals.set('args', py.toPy({ src, dst, overwrite: !!msg.overwrite, proxy: msg.proxy || '' }));
+    if (msg.proxy) post('phase', { key: 'fetch', text: '即時從露天抓資料…' });
     const out = JSON.parse(py.runPython(
-      "import runner\nrunner.run(args['src'], args['dst'], '/data/store_items.json', args['overwrite'], lambda m: js_log(str(m)))"
+      "import runner\nrunner.enable_live(args['proxy']) if args['proxy'] else runner.disable_live()\nrunner.run(args['src'], args['dst'], '/data/store_items.json', args['overwrite'], lambda m: js_log(str(m)))"
     ));
     const files = out.outputs.map((p) => ({ name: p.split('/').pop(), bytes: py.FS.readFile(p) }));
     post('done', { res: out.res, files }, files.map((f) => f.bytes.buffer));

@@ -56,6 +56,11 @@ GitHub 每天 07:47、13:47 會自動抓一次。要抓最新的：打開
 
 <section class="card">
 <h2>更新表格</h2>
+<div id="modeBox" style="margin-bottom:12px">
+<label class="chk" style="margin-top:0"><input type="radio" name="mode" value="live" id="modeLive">即時從露天抓（約 5～6 分鐘，數字最新）</label>
+<label class="chk" style="margin-top:4px"><input type="radio" name="mode" value="cached" id="modeCached">用上面排程抓好的資料（快，但不是最新）</label>
+<div id="liveOff" class="muted" hidden>即時抓取還沒設定好，目前只能用排程資料。</div>
+</div>
 <input type="file" id="file" accept=".xlsx">
 <label class="chk"><input type="checkbox" id="overwrite">覆蓋已經手動填好的格子</label>
 <div class="row" style="margin-top:12px"><button id="btnRun" disabled>開始更新</button></div>
@@ -78,6 +83,7 @@ GitHub 每天 07:47、13:47 會自動抓一次。要抓最新的：打開
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUS_API = 'https://api.github.com/repos/Rouan1114/inventory/contents/ruten-tool/data/status.json?ref=main';
+const PROXY = '';
 let status = null;
 let workerReady = false;
 let running = false;
@@ -154,7 +160,9 @@ $('btnWatch').onclick = () => {
   }, 20000);
 };
 
-const PHASES = { load: [5, '載入執行環境（第一次比較久）'], code: [25, '載入比對程式'], data: [35, '讀取露天資料'], run: [50, '比對、填表中'] };
+const PHASES = { load: [5, '載入執行環境（第一次比較久）'], code: [25, '載入比對程式'], data: [35, '讀取露天資料'], run: [50, '比對、填表中'], fetch: [40, '即時從露天抓資料（約 5 分鐘）'] };
+let fetchTimer = null;
+function stopFetchTimer() { if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; } }
 let worker = null;
 
 function setProg(p, text) {
@@ -177,7 +185,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=3');
+  worker = new Worker('worker.js?v=4');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();
@@ -189,22 +197,33 @@ function onWorker(e) {
   if (m.type === 'phase') {
     const p = PHASES[m.key];
     if (running && p) { cur = p[0]; setProg(cur, p[1] + '…'); }
+    if (running && m.key === 'fetch') {
+      const t0 = Date.now();
+      stopFetchTimer();
+      fetchTimer = setInterval(() => {
+        const s = (Date.now() - t0) / 1000;
+        cur = Math.max(cur, Math.min(78, 40 + (s / 330) * 38));
+        setProg(cur, '即時從露天抓資料…已經過 ' + Math.floor(s / 60) + ' 分 ' + Math.floor(s % 60) + ' 秒');
+      }, 1000);
+    }
   } else if (m.type === 'ready') {
     workerReady = true;
     updateBtn();
   } else if (m.type === 'log') {
     addLog(m.text);
-    if (m.text.includes('讀取表格')) cur = Math.max(cur, 55);
+    if (m.text.includes('讀取表格')) { stopFetchTimer(); cur = Math.max(cur, PROXY && liveMode() ? 80 : 55); }
     else if (m.text.includes('比對中')) cur = Math.max(cur, 65);
     else cur = Math.min(95, cur + 1);
     setProg(cur, m.text.length < 40 ? m.text : null);
   } else if (m.type === 'done') {
+    stopFetchTimer();
     setProg(100, '完成！');
     $('bar').classList.remove('run');
     running = false;
     showResult(m.res, m.files);
     updateBtn();
   } else if (m.type === 'error') {
+    stopFetchTimer();
     running = false;
     $('bar').classList.remove('run');
     setProg(100, '');
@@ -236,7 +255,7 @@ $('btnRun').onclick = async () => {
   cur = workerReady ? 50 : 5;
   setProg(cur, workerReady ? '比對、填表中…' : '載入執行環境（第一次比較久）…');
   const bytes = await f.arrayBuffer();
-  worker.postMessage({ type: 'run', name: f.name, bytes, overwrite: $('overwrite').checked }, [bytes]);
+  worker.postMessage({ type: 'run', name: f.name, bytes, overwrite: $('overwrite').checked, proxy: liveMode() ? PROXY : '' }, [bytes]);
 };
 
 function showResult(res, files) {
@@ -264,6 +283,15 @@ function showResult(res, files) {
   }
   $('resultCard').hidden = false;
   $('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function liveMode() { return !!PROXY && $('modeLive').checked; }
+if (PROXY) {
+  $('modeLive').checked = true;
+} else {
+  $('modeLive').disabled = true;
+  $('modeCached').checked = true;
+  $('liveOff').hidden = false;
 }
 
 loadStatus();
