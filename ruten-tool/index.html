@@ -8,76 +8,68 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1f2340;--sub:#5b6078;--bg:#f3f4f8;--pink:#ff5c9a;--pink2:#ffd6e6;--yellow:#ffe45c;--gray:#c3c7ce;--ok:#168a4a;--bad:#d0283a}
+:root{--ink:#1c1c1e;--sub:#6e6e73;--bg:#f2f2f7;--line:#e5e5ea;--blue:#0a72e8;--yellow:#ffe45c;--gray:#c7c7cc;--pink:#f4b3cf;--ok:#248a3d;--bad:#d70015}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.top{background-color:var(--ink);background-image:radial-gradient(rgba(255,92,154,.55) 1.4px,transparent 1.6px);background-size:12px 12px;color:#fff;border-bottom:4px solid var(--ink)}
-.top .in{max-width:640px;margin:0 auto;padding:34px 20px 30px}
-h1{margin:0;font-size:52px;line-height:1;font-weight:900;letter-spacing:.06em;display:inline-block;background:var(--ink);padding:6px 14px 8px;box-shadow:6px 6px 0 var(--pink)}
-.tag{margin:18px 0 0;font-size:15px;color:#e6e8f2;display:inline-block;background:var(--ink);padding:2px 8px}
-main{max-width:640px;margin:0 auto;padding:26px 20px 60px}
-.panel{background:#fff;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 20px;margin-bottom:26px}
-.lead{margin:0 0 18px;font-size:16px}
-.drop{position:relative;display:flex;align-items:center;gap:16px;border:2.5px dashed var(--pink);background:#fff7fb;padding:18px;cursor:pointer}
-.drop:hover,.drop.over{background:var(--pink2)}
-.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
-.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.drop svg{flex:none;width:46px;height:54px}
-.drop b{display:block;font-size:18px;line-height:1.35;word-break:break-all}
-.drop span{display:block;color:var(--sub);font-size:14px;margin-top:2px}
-.drop.has{border-style:solid;border-color:var(--ink);background:#fff}
-.sw{display:flex;align-items:flex-start;gap:12px;margin-top:18px;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+.top .in,main{max-width:600px;margin:0 auto;padding:0 16px}
+.top .in{padding-top:40px;padding-bottom:6px}
+h1{margin:0;font-size:34px;font-weight:700;letter-spacing:.01em}
+.tag{margin:2px 0 0;color:var(--sub);font-size:15px}
+main{padding-top:16px;padding-bottom:50px}
+.panel{background:#fff;border-radius:12px;padding:16px;margin-bottom:22px}
+.lead{margin:0 0 14px;font-size:15px;color:var(--sub)}
+.drop{position:relative;display:flex;align-items:center;gap:14px;border-radius:10px;background:#f7f7fa;padding:14px;cursor:pointer}
+.drop input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.drop:focus-within{outline:3px solid #8dbdf7}
+.drop svg{flex:none;width:34px;height:40px}
+.drop b{display:block;font-size:17px;font-weight:600;word-break:break-all}
+.drop span{display:block;color:var(--sub);font-size:14px}
+.sw{display:flex;align-items:center;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line);cursor:pointer}
 .sw input{position:absolute;opacity:0;width:1px;height:1px}
-.sw .knob{flex:none;width:48px;height:28px;border:2.5px solid var(--ink);background:#fff;position:relative;border-radius:16px;margin-top:1px;transition:background .15s}
-.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .15s}
-.sw input:checked+.knob{background:var(--pink)}
-.sw input:checked+.knob::after{transform:translateX(20px);background:#fff}
-.sw input:focus-visible+.knob{outline:3px solid var(--pink);outline-offset:3px}
-.sw b{display:block;font-weight:700}
-.sw small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
-.go{display:block;width:100%;margin-top:22px;font:inherit;font-size:20px;font-weight:900;letter-spacing:.12em;min-height:58px;border:2.5px solid var(--ink);background:var(--pink);color:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-shadow:0 1px 0 rgba(0,0,0,.15)}
-.go:active:not(:disabled){transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
-.go:focus-visible,.dl:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-.go:disabled{background:#d9dbe4;color:#8a8fa5;box-shadow:5px 5px 0 #b9bccb;border-color:#b9bccb;cursor:default;text-shadow:none}
-.note{font-size:14px;color:var(--sub);margin:16px 0 0}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0}
-.steps li{border:2.5px solid #c9ccd8;padding:10px;font-weight:700;color:#9a9eb2;background:#fff}
-.steps li small{display:block;font-weight:400;font-size:13px}
-.steps li.now{border-color:var(--ink);background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.steps li.did{border-color:var(--ink);color:var(--ok)}
-.bar{height:12px;border:2.5px solid var(--ink);background:#fff;overflow:hidden}
-.bar>div{height:100%;width:0;background:var(--pink);transition:width .4s}
-.phase{margin:12px 0 0;font-weight:700}
+.sw>span:last-child{flex:1}
+.sw .knob{order:2;flex:none;width:51px;height:31px;border-radius:16px;background:#e9e9ea;position:relative;transition:background .2s}
+.sw .knob::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s}
+.sw input:checked+.knob{background:#34c759}
+.sw input:checked+.knob::after{transform:translateX(20px)}
+.sw input:focus-visible+.knob{outline:3px solid #8dbdf7}
+.sw b{display:block;font-weight:400}
+.sw small{display:block;color:var(--sub);font-size:13px}
+.go{display:block;width:100%;margin-top:16px;font:inherit;font-weight:600;min-height:50px;border:0;border-radius:12px;background:var(--blue);color:#fff;cursor:pointer}
+.go:disabled{background:#c7dcf5;cursor:default}
+.go:focus-visible,.dl:focus-visible{outline:3px solid #8dbdf7;outline-offset:2px}
+.note{font-size:13px;color:var(--sub);margin:10px 0 0;text-align:center}
+.steps{list-style:none;display:flex;gap:8px;margin:0 0 12px;padding:0;font-size:14px}
+.steps li{flex:1;color:var(--sub)}
+.steps li small{display:block;font-size:12px}
+.steps li.now{color:var(--blue);font-weight:600}
+.steps li.did{color:var(--ok)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--blue);transition:width .4s}
+.phase{margin:10px 0 0;font-size:15px}
 .log{display:none}
-.done{margin:0 0 6px;font-size:30px;font-weight:900}
-.legend{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:16px}
-.legend td{border-top:2px solid #eceef4;padding:10px 4px;vertical-align:middle}
-.legend td.l{display:flex;align-items:center;gap:10px}
+.done{margin:0 0 4px;font-size:22px;font-weight:700}
+.legend{width:100%;border-collapse:collapse;font-size:16px}
+.legend td{border-top:1px solid var(--line);padding:11px 0}
 .legend tr:first-child td{border-top:0}
-.legend td.n{text-align:right;font-weight:900;font-size:22px;width:4em;white-space:nowrap}
-.chip{flex:none;display:inline-block;width:30px;height:18px;border:2px solid var(--ink);background:#fff}
-.chip.y{background:var(--yellow)}
-.chip.g{background:var(--gray)}
-.chip.p{background:#f4b3cf}
-.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:18px;border:2.5px solid var(--ink);background:var(--yellow);color:var(--ink);font-weight:900;font-size:19px;text-decoration:none;box-shadow:5px 5px 0 var(--ink)}
-.dl:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
-.ok{color:var(--ok);font-weight:700}
-.bad{color:var(--bad);font-weight:700}
-@media(max-width:480px){h1{font-size:44px}.panel{padding:18px 16px;box-shadow:5px 5px 0 var(--ink)}.steps{gap:6px}.steps li{padding:8px;font-size:14px}}
+.legend td.l{display:flex;align-items:center;gap:12px}
+.legend td.n{text-align:right;font-weight:600;white-space:nowrap}
+.chip{flex:none;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid #aeaeb2}
+.chip.y{background:var(--yellow);border-color:#d6b92a}.chip.g{background:var(--gray);border-color:#a1a1a6}.chip.p{background:var(--pink);border-color:#e08db1}
+.dl{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;margin-top:14px;border-radius:12px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none}
+.ok{color:var(--ok)}.bad{color:var(--bad);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
-<h1>刷東京</h1><br>
+<h1>刷東京</h1>
 <p class="tag">東京漫畫便利屋　露天庫存、銷售自動填表</p>
 </div></header>
 <main>
 <div class="panel">
 <p class="lead">選這一期的表格，按「開始更新」。網頁會去露天抓最新的庫存和銷售，填好就能下載。</p>
 <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx">
-<svg viewBox="0 0 46 54" aria-hidden="true"><path d="M3 3h28l12 12v36H3z" fill="#fff" stroke="#1f2340" stroke-width="3" stroke-linejoin="round"/><path d="M31 3v12h12" fill="none" stroke="#1f2340" stroke-width="3" stroke-linejoin="round"/><path d="M10 24h26M10 32h26M10 40h26M19 20v25M28 20v25" stroke="#ff5c9a" stroke-width="2.5"/></svg>
+<svg viewBox="0 0 46 54" aria-hidden="true"><path d="M3 3h28l12 12v36H3z" fill="#fff" stroke="#1c1c1e" stroke-width="3" stroke-linejoin="round"/><path d="M31 3v12h12" fill="none" stroke="#1c1c1e" stroke-width="3" stroke-linejoin="round"/><path d="M10 24h26M10 32h26M10 40h26M19 20v25M28 20v25" stroke="#0a72e8" stroke-width="2.5"/></svg>
 <div><b id="dropTitle">點這裡選擇 Excel 檔</b><span id="dropSub">電腦上也可以直接把檔案拖進來</span></div></label>
 <label class="sw"><input type="checkbox" id="overwrite"><span class="knob"></span><span><b>覆蓋已經填好的數字</b><small>平常不用開。這一期想全部重新填一次時才打開。</small></span></label>
 <button class="go" id="btnRun" disabled>開始更新</button>
