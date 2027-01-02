@@ -362,6 +362,19 @@ def fix_sales_formulas(path, log):
             if m and m.group(1).upper() != D:
                 ws.cell(r, diff + 1).value = f'={D}{r}*{m.group(3)}'
                 fixed += 1
+    from copy import copy as _copy
+    for r in range(1, ws.max_row + 1):
+        a = ws.cell(r, 1)
+        if not a.value or a.fill.fill_type != 'solid' or ws.cell(r, 4).value is not None:
+            continue
+        cols = [c for c in range(1, ws.max_column + 1) if ws.cell(r, c).fill.fill_type == 'solid']
+        last = max(cols)
+        if len(cols) < 0.8 * last or last < sales:
+            continue
+        for c in range(1, last + 1):
+            cell = ws.cell(r, c)
+            if cell.fill.fill_type != 'solid':
+                cell.fill = _copy(a.fill)
     try:
         from openpyxl.workbook.properties import CalcProperties
         if wb.calculation is None:
