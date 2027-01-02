@@ -89,6 +89,60 @@ def enable_live(proxy):
 
 fs.get = _offline
 
+from openpyxl.cell import cell as _cell
+
+_orig_check_string = _cell.Cell.check_string
+
+
+def _check_string(self, value):
+    if isinstance(value, str):
+        value = _cell.ILLEGAL_CHARACTERS_RE.sub('', value)
+    return _orig_check_string(self, value)
+
+
+_cell.Cell.check_string = _check_string
+
+SKIP_WORDS = ('月曆',)
+
+
+def _skip_cat(name):
+    return any(w in (name or '') for w in SKIP_WORDS)
+
+
+fs.USED_CATEGORIES[:] = [c for c in fs.USED_CATEGORIES if not _skip_cat(c)]
+for _cats in fs.SECTION_CATEGORIES.values():
+    _cats[:] = [c for c in _cats if not _skip_cat(c)]
+
+_orig_read_rows = F.read_rows
+SKIPPED = []
+
+
+def _skip_ranges(ws, last_row):
+    markers = [m for m in F.SUB_MARKERS if not _skip_cat(m)]
+    ranges = []
+    start = None
+    for r in range(1, last_row + 1):
+        a = str(ws.cell(r, 1).value or '')
+        if start is None:
+            if _skip_cat(a):
+                start = r
+        elif any(m in a for m in markers) or (a.strip() and ws.cell(r, 3).value is None and ws.cell(r, 4).value is None):
+            ranges.append((start, r - 1))
+            start = None if not _skip_cat(a) else r
+    if start is not None:
+        ranges.append((start, last_row))
+    return ranges
+
+
+def read_rows(ws, last_row):
+    rows = _orig_read_rows(ws, last_row)
+    ranges = _skip_ranges(ws, last_row)
+    SKIPPED[:] = ranges
+    return [row for row in rows if not any(a <= row['row'] <= b for a, b in ranges)]
+
+
+F.read_rows = read_rows
+
 FULL = []
 NORMS = []
 DESC = {}
@@ -163,7 +217,7 @@ def live_search(row, cache):
         for it in local_search(k):
             if it['id'] not in seen:
                 seen.add(it['id'])
-                local.append(dict(it))
+                local.append({k: v for k, v in it.items() if k not in ('cat', 'rank')})
     if not PROXY:
         found = LivePool(local)
         cache[name] = found
@@ -264,4 +318,4 @@ def run(src, dst, store_path, overwrite, log):
             os.remove(p)
     res = F.run(src, dst, items=None if PROXY else store_path, overwrite=overwrite, log=log, add_new=True)
     outputs = [p for p in glob.glob(os.path.join(os.path.dirname(dst), '*')) if p != src]
-    return json.dumps({'res': res, 'outputs': outputs}, ensure_ascii=False, default=str)
+    return json.dumps({'res': res, 'outputs': outputs, 'skipped': SKIPPED}, ensure_ascii=False, default=str)
