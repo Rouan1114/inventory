@@ -362,8 +362,14 @@ def fix_sales_formulas(path, log):
             if m and m.group(1).upper() != D:
                 ws.cell(r, diff + 1).value = f'={D}{r}*{m.group(3)}'
                 fixed += 1
-    if fixed:
-        wb.save(path)
+    try:
+        from openpyxl.workbook.properties import CalcProperties
+        if wb.calculation is None:
+            wb.calculation = CalcProperties()
+        wb.calculation.fullCalcOnLoad = True
+    except Exception:
+        pass
+    wb.save(path)
     log(f'銷售差額公式檢查：{D} 欄 = {S}（{ws.cell(1, cur).value:%m/%d} 銷售）− 上一期銷售，修正 {fixed} 格' if isinstance(ws.cell(1, cur).value, datetime) else f'銷售差額公式檢查：修正 {fixed} 格')
     return fixed
 
