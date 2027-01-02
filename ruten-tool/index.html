@@ -3,59 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>露天庫存更新</title>
+<title>刷東京</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1d232b;--sub:#5b6673;--line:#dfe3e8;--blue:#1f6feb;--green:#1a7f37;--red:#cf222e;--amber:#9a6700}
+:root{--paper:#fff;--ink:#1e2433;--sub:#5d6678;--grid:#dde2ea;--pink:#f4b3cf;--rose:#a62d65;--navy:#23314f;--yellow:#ffe45c;--gray:#c3c7ce;--ok:#1d7a46;--bad:#c0262d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:28px 16px 60px}
-h1{font-size:28px;line-height:1.2;margin:0 0 6px}
-.sub{color:var(--sub);margin:0 0 22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-.card h2{font-size:18px;margin:0 0 10px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,.btn{font:inherit;font-size:16px;min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--blue);color:#fff;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-button:disabled{background:#a7bfe6;cursor:default}
-.ghost{background:#eef2f7;color:var(--ink)}
-input[type=file]{font-size:16px;max-width:100%}
-label.chk{display:flex;gap:8px;align-items:center;color:var(--sub);font-size:15px;margin-top:10px}
-.bar{height:12px;background:#e8ecf1;border-radius:6px;overflow:hidden;margin:10px 0 6px}
-.bar>div{height:100%;width:0;background:var(--blue);transition:width .4s}
-.bar.run>div{background-image:linear-gradient(90deg,rgba(255,255,255,.25) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.25) 50%,rgba(255,255,255,.25) 75%,transparent 75%);background-size:24px 24px;animation:mv 1s linear infinite}
-@keyframes mv{to{background-position:24px 0}}
-.phase{font-weight:bold}
-.muted{color:var(--sub);font-size:14px}
-.ok{color:var(--green);font-weight:bold}
-.bad{color:var(--red);font-weight:bold}
-.warn{color:var(--amber);font-weight:bold}
-.log{white-space:pre-wrap;background:#f3f5f8;border-radius:8px;padding:10px 12px;font-size:13px;max-height:240px;overflow:auto;margin-top:10px}
-ul.sum{margin:8px 0 12px;padding-left:20px}
-ul.sum li{margin:2px 0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.band{background:var(--pink);border-bottom:1px solid #e89bbb}
+.band .in,main{max-width:680px;margin:0 auto;padding:0 20px}
+.band .in{padding-top:34px;padding-bottom:26px}
+h1{font-size:40px;line-height:1.08;font-weight:900;margin:0;letter-spacing:.02em}
+.store{margin:10px 0 0;font-size:15px;color:#5a2440}
+main{padding-top:28px;padding-bottom:64px}
+.lead{margin:0 0 22px;color:var(--sub);max-width:34em}
+h2{font-size:18px;font-weight:700;margin:0 0 12px}
+section{padding:26px 0;border-top:1px solid var(--grid)}
+section:first-of-type{border-top:0;padding-top:0}
+.drop{position:relative;display:block;border:1.5px dashed #9aa3b3;padding:34px 20px;text-align:center;cursor:pointer;background-color:#fbfcfe;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 28px,88px 100%;background-position:0 -1px,-1px 0}
+.drop:hover,.drop.over{border-color:var(--navy);background-color:#f2f5fb}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.drop:focus-within{outline:3px solid #7aa2e6;outline-offset:2px}
+.drop b{display:inline-block;background:#fff;padding:2px 10px;font-size:18px}
+.drop span{display:block;margin-top:6px;color:var(--sub);font-size:14px}
+.drop span:empty{display:none}
+.drop.has b{color:var(--navy)}
+.opt{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;color:var(--sub);font-size:15px;cursor:pointer}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--navy);flex:none}
+.go{display:block;width:100%;margin-top:20px;font:inherit;font-size:18px;font-weight:700;min-height:54px;border:0;background:var(--navy);color:#fff;cursor:pointer;letter-spacing:.08em}
+.go:hover:not(:disabled){background:#1a2540}
+.go:focus-visible,.dl:focus-visible{outline:3px solid #7aa2e6;outline-offset:2px}
+.go:disabled{background:#aab3c4;cursor:default}
+.note{font-size:14px;color:var(--sub);margin:10px 0 0}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:22px 0 0;padding:0;border:1px solid var(--grid)}
+.steps li{padding:10px 12px;font-size:14px;color:#8a93a3;border-left:1px solid var(--grid)}
+.steps li:first-child{border-left:0}
+.steps li.now{color:var(--ink);font-weight:700;background:#fff7d1}
+.steps li.did{color:var(--ok)}
+.steps li small{display:block;font-size:12px;font-weight:400}
+.bar{height:6px;background:var(--grid);overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--navy);transition:width .4s}
+.phase{margin:10px 0 0;font-weight:500}
+.log{white-space:pre-wrap;background:#f5f7fa;border-left:3px solid var(--grid);padding:10px 12px;font-size:13px;max-height:220px;overflow:auto;margin-top:12px;color:#3c4456}
+.done{font-size:28px;font-weight:900;margin:0 0 4px}
+.legend{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:15px}
+.legend td{border-top:1px solid var(--grid);padding:9px 6px;vertical-align:middle}
+.legend tr:last-child td{border-bottom:1px solid var(--grid)}
+.legend td.n{text-align:right;font-weight:700;font-size:18px;width:4.5em;white-space:nowrap}
+.chip{display:inline-block;width:34px;height:18px;border:1px solid #b8bec9;vertical-align:-3px;margin-right:10px}
+.chip.y{background:var(--yellow);border-color:#d9bb2a}
+.chip.g{background:var(--gray);border-color:#a9aeb7}
+.chip.p{background:var(--pink);border-color:#e89bbb}
+.more{margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:14px}
+.dl{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:18px;background:var(--rose);color:#fff;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:.04em}
+.dl:hover{background:#8e2556}
+.ok{color:var(--ok);font-weight:700}
+.bad{color:var(--bad);font-weight:700}
+@media(max-width:520px){h1{font-size:32px}.steps li{padding:8px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<header class="band"><div class="in">
+<h1>刷東京</h1>
+<p class="store">東京漫畫便利屋 露天庫存、銷售自動填表</p>
+</div></header>
 <main>
-<h1>露天庫存更新</h1>
-<p class="sub">選擇表格後，當場從露天 tokyocomics2009 抓最新的庫存、銷售，填進第 1 列最右邊那一期。表格只在你的瀏覽器裡處理，不會上傳。</p>
-
-<section class="card">
-<h2>更新表格</h2>
-<p class="muted" style="margin-top:0">按下「開始更新」後，會當場從露天抓最新資料（約 5～6 分鐘），再填進表格。</p>
-<input type="file" id="file" accept=".xlsx">
-<label class="chk"><input type="checkbox" id="overwrite">覆蓋已經手動填好的格子</label>
-<div class="row" style="margin-top:12px"><button id="btnRun" disabled>開始更新</button></div>
+<section>
+<p class="lead">選這一期的表格，按「開始更新」，網頁會去露天抓最新的庫存和銷售，填好後就能下載。</p>
+<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx"><b id="dropTitle">點這裡選擇 Excel 檔</b><span id="dropSub">或把檔案拖進這個框</span></label>
+<input type="checkbox" id="overwrite" hidden>
+<button class="go" id="btnRun" disabled>開始更新</button>
+<p class="note">大約需要 5～6 分鐘，跑的時候請不要關掉或離開這個頁面。</p>
 <div id="progBox" hidden>
+<ol class="steps" id="steps">
+<li data-s="0">1. 準備<small>請稍候</small></li>
+<li data-s="1">2. 抓露天<small id="elapsed">約 5 分鐘</small></li>
+<li data-s="2">3. 填表<small>完成後可下載</small></li>
+</ol>
 <div class="bar" id="bar"><div></div></div>
 <div class="phase" id="phase"></div>
 <div id="log" class="log" hidden></div>
 </div>
 </section>
 
-<section class="card" id="resultCard" hidden>
-<h2>結果</h2>
+<section id="resultCard" hidden>
 <div id="result"></div>
-<div class="row" id="downloads"></div>
+<div id="downloads"></div>
 </section>
 </main>
 
@@ -67,10 +103,17 @@ const PROXY = 'https://ruten-proxy.chenrouan211.workers.dev';
 let workerReady = false;
 let running = false;
 
-const PHASES = { load: [5, '載入執行環境（第一次比較久）'], code: [25, '載入比對程式'], data: [35, '讀取露天資料'], run: [50, '比對、填表中'], fetch: [40, '即時從露天抓資料（約 5 分鐘）'] };
+const PHASES = { load: [5, '準備中，第一次會比較久'], code: [25, '準備中'], data: [35, '準備中'], run: [50, '填表中'], fetch: [40, '正在抓露天的資料'] };
 let fetchTimer = null;
 function stopFetchTimer() { if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; } }
 let worker = null;
+
+function setStep(i) {
+  document.querySelectorAll('#steps li').forEach((li) => {
+    const k = +li.dataset.s;
+    li.className = k < i ? 'did' : k === i ? 'now' : '';
+  });
+}
 
 function setProg(p, text) {
   $('bar').firstElementChild.style.width = p + '%';
@@ -79,7 +122,6 @@ function setProg(p, text) {
 
 function addLog(t) {
   const el = $('log');
-  el.hidden = false;
   el.textContent += t + '\n';
   el.scrollTop = el.scrollHeight;
 }
@@ -92,7 +134,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=10');
+  worker = new Worker('worker.js?v=11');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();
@@ -103,14 +145,16 @@ function onWorker(e) {
   const m = e.data;
   if (m.type === 'phase') {
     const p = PHASES[m.key];
-    if (running && p) { cur = p[0]; setProg(cur, p[1] + '…'); }
+    if (running && p) { cur = p[0]; setProg(cur, p[1] + '…'); setStep(m.key === 'fetch' ? 1 : m.key === 'run' ? 2 : 0); }
     if (running && m.key === 'fetch') {
       const t0 = Date.now();
       stopFetchTimer();
       fetchTimer = setInterval(() => {
         const s = (Date.now() - t0) / 1000;
         cur = Math.max(cur, Math.min(78, 40 + (s / 330) * 38));
-        setProg(cur, '即時從露天抓資料…已經過 ' + Math.floor(s / 60) + ' 分 ' + Math.floor(s % 60) + ' 秒');
+        const t = Math.floor(s / 60) + ' 分 ' + String(Math.floor(s % 60)).padStart(2, '0') + ' 秒';
+        $('elapsed').textContent = '已經過 ' + t;
+        setProg(cur, '正在抓露天的資料，已經過 ' + t);
       }, 1000);
     }
   } else if (m.type === 'ready') {
@@ -118,13 +162,14 @@ function onWorker(e) {
     updateBtn();
   } else if (m.type === 'log') {
     addLog(m.text);
-    if (m.text.includes('讀取表格')) { stopFetchTimer(); cur = Math.max(cur, 80); }
+    if (m.text.includes('讀取表格')) { stopFetchTimer(); cur = Math.max(cur, 80); setStep(2); $('phase').textContent = '填表中…'; }
     else if (m.text.includes('比對中')) cur = Math.max(cur, 65);
     else cur = Math.min(95, cur + 1);
-    setProg(cur, m.text.length < 40 ? m.text : null);
+    setProg(cur, null);
   } else if (m.type === 'done') {
     stopFetchTimer();
-    setProg(100, '完成！');
+    setProg(100, '完成');
+    setStep(3);
     $('bar').classList.remove('run');
     running = false;
     showResult(m.res, m.files);
@@ -134,7 +179,7 @@ function onWorker(e) {
     running = false;
     $('bar').classList.remove('run');
     setProg(100, '');
-    $('phase').innerHTML = '<span class="bad">發生錯誤：' + esc(m.text) + '</span>';
+    $('phase').innerHTML = '<span class="bad">沒有完成，請再按一次「開始更新」。</span><br>如果一直失敗，請截圖這個畫面給負責的人。';
     if (m.detail) addLog(m.detail);
     updateBtn();
     if (!workerReady) { worker.terminate(); startWorker(); }
@@ -147,7 +192,26 @@ function updateBtn() {
   $('btnRun').textContent = running ? '處理中…' : '開始更新';
 }
 
-$('file').onchange = updateBtn;
+function showFile() {
+  const f = $('file').files[0];
+  $('drop').classList.toggle('has', !!f);
+  $('dropTitle').textContent = f ? f.name : '點這裡選擇 Excel 檔';
+  $('dropSub').textContent = f ? '點一下可以換別的檔案' : '或把檔案拖進這個框';
+  updateBtn();
+}
+$('file').onchange = showFile;
+const drop = $('drop');
+['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, () => drop.classList.remove('over')));
+drop.addEventListener('drop', (e) => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  if (!f || !/\.xlsx$/i.test(f.name)) return;
+  const dt = new DataTransfer();
+  dt.items.add(f);
+  $('file').files = dt.files;
+  showFile();
+});
 
 $('btnRun').onclick = async () => {
   const f = $('file').files[0];
@@ -159,8 +223,10 @@ $('btnRun').onclick = async () => {
   $('log').textContent = '';
   $('log').hidden = true;
   $('bar').classList.add('run');
+  setStep(workerReady ? 1 : 0);
+  $('elapsed').textContent = '約 5 分鐘';
   cur = workerReady ? 40 : 5;
-  setProg(cur, workerReady ? '即時從露天抓資料…' : '載入執行環境（第一次比較久）…');
+  setProg(cur, workerReady ? '正在抓露天的資料…' : '準備中，第一次會比較久…');
   const bytes = await f.arrayBuffer();
   worker.postMessage({ type: 'run', name: f.name, bytes, overwrite: $('overwrite').checked, proxy: PROXY }, [bytes]);
 };
@@ -168,25 +234,24 @@ $('btnRun').onclick = async () => {
 function showResult(res, files) {
   const r = res || {};
   const n = (k) => esc(r[k] ?? 0);
-  $('result').innerHTML = '<p class="ok">更新完成！</p><ul class="sum">' +
-    '<li>對到 ' + n('ok') + ' 列（價格變動 ' + n('price') + ' 列已改 D 欄並標黃、銷退 ' + n('return') + ' 列）</li>' +
-    '<li>下架 ' + n('off') + ' 列（整列標灰）</li>' +
-    '<li>新增一週最新 ' + n('new') + ' 項</li>' +
-    '<li>換類別已搬到正確分區 ' + n('moved') + ' 組，重複列已刪除 ' + n('dup') + ' 組</li>' +
-    '<li>公式指到別列已修正 ' + n('fixed') + ' 格</li>' +
-    '<li>銷售差額公式（這期銷售 − 上一期銷售）已檢查，修正 ' + (r.salesfix < 0 ? '失敗，請看下方紀錄' : n('salesfix') + ' 格') + '</li>' +
-    '<li>排序不對 ' + n('order') + ' 處</li>' +
-    '<li>原本就填好、略過 ' + n('skip') + ' 列</li></ul>' +
+  const rows = [
+    ['', '對到，已填入這一期', n('ok')],
+    ['y', '價格變動，D 欄已改成露天售價', n('price')],
+    ['', '銷退（銷售比上一期少）', n('return')],
+    ['g', '下架，整列標灰', n('off')],
+    ['p', '新增一週最新商品', n('new')],
+  ];
+  $('result').innerHTML = '<p class="done">更新完成</p>' +
+    '<table class="legend"><tbody>' + rows.map((x) => '<tr><td><span class="chip ' + x[0] + '"></span>' + x[1] + '</td><td class="n">' + x[2] + '</td></tr>').join('') + '</tbody></table>' +
     '';
   const box = $('downloads');
   box.innerHTML = '';
   for (const f of files.filter((x) => !x.name.endsWith('.csv'))) {
-    const type = f.name.endsWith('.csv') ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
     const a = document.createElement('a');
-    a.className = 'btn' + (f.name.endsWith('.csv') ? ' ghost' : '');
-    a.href = URL.createObjectURL(new Blob([f.bytes], { type }));
+    a.className = 'dl';
+    a.href = URL.createObjectURL(new Blob([f.bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = f.name;
-    a.textContent = (f.name.endsWith('.csv') ? '下載比對報告' : '下載更新後的表格');
+    a.textContent = '下載更新後的表格';
     box.appendChild(a);
   }
   $('resultCard').hidden = false;
