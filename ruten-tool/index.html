@@ -83,7 +83,7 @@ GitHub 每天 07:47、13:47 會自動抓一次。要抓最新的：打開
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const STATUS_API = 'https://api.github.com/repos/Rouan1114/inventory/contents/ruten-tool/data/status.json?ref=main';
-const PROXY = '';
+const PROXY = 'https://ruten-proxy.chenrouan211.workers.dev';
 let status = null;
 let workerReady = false;
 let running = false;
@@ -185,7 +185,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=4');
+  worker = new Worker('worker.js?v=5');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();
