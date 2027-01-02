@@ -305,6 +305,69 @@ F.best = best
 F.fetch_desc = fetch_desc
 
 
+def _is_date(v):
+    if isinstance(v, datetime):
+        return True
+    try:
+        from datetime import date as _d
+        if isinstance(v, _d):
+            return True
+    except Exception:
+        pass
+    return isinstance(v, str) and re.fullmatch(r'\s*\d{1,2}\s*/\s*\d{1,2}\s*', v) is not None
+
+
+def _num_cell(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def fix_sales_formulas(path, log):
+    import openpyxl
+    from openpyxl.utils import get_column_letter as L
+    wb = openpyxl.load_workbook(path)
+    ws = wb.active
+    dcols = [c for c in range(1, ws.max_column + 1) if _is_date(ws.cell(1, c).value)]
+    if len(dcols) < 2:
+        return 0
+    cur, prev = dcols[-1], dcols[-2]
+    sales, psales, diff = cur + 1, prev + 1, cur + 2
+    sales_cols = [c + 1 for c in dcols[:-1]]
+    S, D = L(sales), L(diff)
+    fixed = 0
+    for r in range(3, ws.max_row + 1):
+        cell = ws.cell(r, diff)
+        v = cell.value
+        if isinstance(v, str) and v.upper().startswith('=SUM('):
+            want = re.sub(r'=SUM\(\$?[A-Z]{1,3}(\$?\d+):\$?[A-Z]{1,3}(\$?\d+)\)', lambda m: f'=SUM({D}{m.group(1)}:{D}{m.group(2)})', v, flags=re.I)
+            if want != v:
+                cell.value = want
+                fixed += 1
+            continue
+        is_formula = isinstance(v, str) and v.startswith('=')
+        if not is_formula and not (v is None and _num_cell(ws.cell(r, sales).value)):
+            continue
+        p = psales
+        if not _num_cell(ws.cell(r, psales).value):
+            for c in reversed(sales_cols):
+                if _num_cell(ws.cell(r, c).value):
+                    p = c
+                    break
+        want = f'={S}{r}-{L(p)}{r}'
+        if v != want:
+            cell.value = want
+            fixed += 1
+        rv = ws.cell(r, diff + 1).value
+        if isinstance(rv, str):
+            m = re.fullmatch(r'=\$?([A-Z]{1,3})\$?(\d+)\*(\$?D\$?\d+)', rv.strip(), flags=re.I)
+            if m and m.group(1).upper() != D:
+                ws.cell(r, diff + 1).value = f'={D}{r}*{m.group(3)}'
+                fixed += 1
+    if fixed:
+        wb.save(path)
+    log(f'銷售差額公式檢查：{D} 欄 = {S}（{ws.cell(1, cur).value:%m/%d} 銷售）− 上一期銷售，修正 {fixed} 格' if isinstance(ws.cell(1, cur).value, datetime) else f'銷售差額公式檢查：修正 {fixed} 格')
+    return fixed
+
+
 def disable_live():
     global PROXY
     PROXY = ''
@@ -317,5 +380,10 @@ def run(src, dst, store_path, overwrite, log):
         if p != src:
             os.remove(p)
     res = F.run(src, dst, items=None if PROXY else store_path, overwrite=overwrite, log=log, add_new=True)
+    try:
+        res['salesfix'] = fix_sales_formulas(dst, log)
+    except Exception as e:
+        log(f'銷售差額公式檢查失敗：{e}')
+        res['salesfix'] = -1
     outputs = [p for p in glob.glob(os.path.join(os.path.dirname(dst), '*')) if p != src]
     return json.dumps({'res': res, 'outputs': outputs, 'skipped': SKIPPED}, ensure_ascii=False, default=str)
