@@ -8,91 +8,97 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fff;--ink:#1e2433;--sub:#5d6678;--grid:#dde2ea;--pink:#f4b3cf;--rose:#a62d65;--navy:#23314f;--yellow:#ffe45c;--gray:#c3c7ce;--ok:#1d7a46;--bad:#c0262d}
+:root{--ink:#1f2340;--sub:#5b6078;--bg:#f3f4f8;--pink:#ff5c9a;--pink2:#ffd6e6;--yellow:#ffe45c;--gray:#c3c7ce;--ok:#168a4a;--bad:#d0283a}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
-.band{background:var(--pink);border-bottom:1px solid #e89bbb}
-.band .in,main{max-width:680px;margin:0 auto;padding:0 20px}
-.band .in{padding-top:34px;padding-bottom:26px}
-h1{font-size:40px;line-height:1.08;font-weight:900;margin:0;letter-spacing:.02em}
-.store{margin:10px 0 0;font-size:15px;color:#5a2440}
-main{padding-top:28px;padding-bottom:64px}
-.lead{margin:0 0 22px;color:var(--sub);max-width:34em}
-h2{font-size:18px;font-weight:700;margin:0 0 12px}
-section{padding:26px 0;border-top:1px solid var(--grid)}
-section:first-of-type{border-top:0;padding-top:0}
-.drop{position:relative;display:block;border:1.5px dashed #9aa3b3;padding:34px 20px;text-align:center;cursor:pointer;background-color:#fbfcfe;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 28px,88px 100%;background-position:0 -1px,-1px 0}
-.drop:hover,.drop.over{border-color:var(--navy);background-color:#f2f5fb}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.top{background-color:var(--ink);background-image:radial-gradient(rgba(255,92,154,.55) 1.4px,transparent 1.6px);background-size:12px 12px;color:#fff;border-bottom:4px solid var(--ink)}
+.top .in{max-width:640px;margin:0 auto;padding:34px 20px 30px}
+h1{margin:0;font-size:52px;line-height:1;font-weight:900;letter-spacing:.06em;display:inline-block;background:var(--ink);padding:6px 14px 8px;box-shadow:6px 6px 0 var(--pink)}
+.tag{margin:18px 0 0;font-size:15px;color:#e6e8f2;display:inline-block;background:var(--ink);padding:2px 8px}
+main{max-width:640px;margin:0 auto;padding:26px 20px 60px}
+.panel{background:#fff;border:2.5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:22px 20px;margin-bottom:26px}
+.lead{margin:0 0 18px;font-size:16px}
+.drop{position:relative;display:flex;align-items:center;gap:16px;border:2.5px dashed var(--pink);background:#fff7fb;padding:18px;cursor:pointer}
+.drop:hover,.drop.over{background:var(--pink2)}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
 .drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
-.drop:focus-within{outline:3px solid #7aa2e6;outline-offset:2px}
-.drop b{display:inline-block;background:#fff;padding:2px 10px;font-size:18px}
-.drop span{display:block;margin-top:6px;color:var(--sub);font-size:14px}
-.drop span:empty{display:none}
-.drop.has b{color:var(--navy)}
-.opt{display:flex;gap:10px;align-items:flex-start;margin:16px 0 0;color:var(--sub);font-size:15px;cursor:pointer}
-.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--navy);flex:none}
-.go{display:block;width:100%;margin-top:20px;font:inherit;font-size:18px;font-weight:700;min-height:54px;border:0;background:var(--navy);color:#fff;cursor:pointer;letter-spacing:.08em}
-.go:hover:not(:disabled){background:#1a2540}
-.go:focus-visible,.dl:focus-visible{outline:3px solid #7aa2e6;outline-offset:2px}
-.go:disabled{background:#aab3c4;cursor:default}
-.note{font-size:14px;color:var(--sub);margin:10px 0 0}
-.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:22px 0 0;padding:0;border:1px solid var(--grid)}
-.steps li{padding:10px 12px;font-size:14px;color:#8a93a3;border-left:1px solid var(--grid)}
-.steps li:first-child{border-left:0}
-.steps li.now{color:var(--ink);font-weight:700;background:#fff7d1}
-.steps li.did{color:var(--ok)}
-.steps li small{display:block;font-size:12px;font-weight:400}
-.bar{height:6px;background:var(--grid);overflow:hidden}
-.bar>div{height:100%;width:0;background:var(--navy);transition:width .4s}
-.phase{margin:10px 0 0;font-weight:500}
-.log{white-space:pre-wrap;background:#f5f7fa;border-left:3px solid var(--grid);padding:10px 12px;font-size:13px;max-height:220px;overflow:auto;margin-top:12px;color:#3c4456}
-.done{font-size:28px;font-weight:900;margin:0 0 4px}
-.legend{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:15px}
-.legend td{border-top:1px solid var(--grid);padding:9px 6px;vertical-align:middle}
-.legend tr:last-child td{border-bottom:1px solid var(--grid)}
-.legend td.n{text-align:right;font-weight:700;font-size:18px;width:4.5em;white-space:nowrap}
-.chip{display:inline-block;width:34px;height:18px;border:1px solid #b8bec9;vertical-align:-3px;margin-right:10px}
-.chip.y{background:var(--yellow);border-color:#d9bb2a}
-.chip.g{background:var(--gray);border-color:#a9aeb7}
-.chip.p{background:var(--pink);border-color:#e89bbb}
-.more{margin:10px 0 0;padding-left:20px;color:var(--sub);font-size:14px}
-.dl{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:54px;margin-top:18px;background:var(--rose);color:#fff;font-weight:700;font-size:18px;text-decoration:none;letter-spacing:.04em}
-.dl:hover{background:#8e2556}
+.drop svg{flex:none;width:46px;height:54px}
+.drop b{display:block;font-size:18px;line-height:1.35;word-break:break-all}
+.drop span{display:block;color:var(--sub);font-size:14px;margin-top:2px}
+.drop.has{border-style:solid;border-color:var(--ink);background:#fff}
+.sw{display:flex;align-items:flex-start;gap:12px;margin-top:18px;cursor:pointer}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw .knob{flex:none;width:48px;height:28px;border:2.5px solid var(--ink);background:#fff;position:relative;border-radius:16px;margin-top:1px;transition:background .15s}
+.sw .knob::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.sw input:checked+.knob{background:var(--pink)}
+.sw input:checked+.knob::after{transform:translateX(20px);background:#fff}
+.sw input:focus-visible+.knob{outline:3px solid var(--pink);outline-offset:3px}
+.sw b{display:block;font-weight:700}
+.sw small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
+.go{display:block;width:100%;margin-top:22px;font:inherit;font-size:20px;font-weight:900;letter-spacing:.12em;min-height:58px;border:2.5px solid var(--ink);background:var(--pink);color:#fff;cursor:pointer;box-shadow:5px 5px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.go:active:not(:disabled){transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.go:focus-visible,.dl:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+.go:disabled{background:#d9dbe4;color:#8a8fa5;box-shadow:5px 5px 0 #b9bccb;border-color:#b9bccb;cursor:default;text-shadow:none}
+.note{font-size:14px;color:var(--sub);margin:16px 0 0}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:0}
+.steps li{border:2.5px solid #c9ccd8;padding:10px;font-weight:700;color:#9a9eb2;background:#fff}
+.steps li small{display:block;font-weight:400;font-size:13px}
+.steps li.now{border-color:var(--ink);background:var(--yellow);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.steps li.did{border-color:var(--ink);color:var(--ok)}
+.bar{height:12px;border:2.5px solid var(--ink);background:#fff;overflow:hidden}
+.bar>div{height:100%;width:0;background:var(--pink);transition:width .4s}
+.phase{margin:12px 0 0;font-weight:700}
+.log{display:none}
+.done{margin:0 0 6px;font-size:30px;font-weight:900}
+.legend{width:100%;border-collapse:collapse;margin:10px 0 4px;font-size:16px}
+.legend td{border-top:2px solid #eceef4;padding:10px 4px;vertical-align:middle}
+.legend td.l{display:flex;align-items:center;gap:10px}
+.legend tr:first-child td{border-top:0}
+.legend td.n{text-align:right;font-weight:900;font-size:22px;width:4em;white-space:nowrap}
+.chip{flex:none;display:inline-block;width:30px;height:18px;border:2px solid var(--ink);background:#fff}
+.chip.y{background:var(--yellow)}
+.chip.g{background:var(--gray)}
+.chip.p{background:#f4b3cf}
+.dl{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:18px;border:2.5px solid var(--ink);background:var(--yellow);color:var(--ink);font-weight:900;font-size:19px;text-decoration:none;box-shadow:5px 5px 0 var(--ink)}
+.dl:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
 .ok{color:var(--ok);font-weight:700}
 .bad{color:var(--bad);font-weight:700}
-@media(max-width:520px){h1{font-size:32px}.steps li{padding:8px;font-size:13px}}
+@media(max-width:480px){h1{font-size:44px}.panel{padding:18px 16px;box-shadow:5px 5px 0 var(--ink)}.steps{gap:6px}.steps li{padding:8px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="band"><div class="in">
-<h1>刷東京</h1>
-<p class="store">東京漫畫便利屋 露天庫存、銷售自動填表</p>
+<header class="top"><div class="in">
+<h1>刷東京</h1><br>
+<p class="tag">東京漫畫便利屋　露天庫存、銷售自動填表</p>
 </div></header>
 <main>
-<section>
-<p class="lead">選這一期的表格，按「開始更新」，網頁會去露天抓最新的庫存和銷售，填好後就能下載。</p>
-<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx"><b id="dropTitle">點這裡選擇 Excel 檔</b><span id="dropSub">或把檔案拖進這個框</span></label>
-<input type="checkbox" id="overwrite" hidden>
+<div class="panel">
+<p class="lead">選這一期的表格，按「開始更新」。網頁會去露天抓最新的庫存和銷售，填好就能下載。</p>
+<label class="drop" id="drop"><input type="file" id="file" accept=".xlsx">
+<svg viewBox="0 0 46 54" aria-hidden="true"><path d="M3 3h28l12 12v36H3z" fill="#fff" stroke="#1f2340" stroke-width="3" stroke-linejoin="round"/><path d="M31 3v12h12" fill="none" stroke="#1f2340" stroke-width="3" stroke-linejoin="round"/><path d="M10 24h26M10 32h26M10 40h26M19 20v25M28 20v25" stroke="#ff5c9a" stroke-width="2.5"/></svg>
+<div><b id="dropTitle">點這裡選擇 Excel 檔</b><span id="dropSub">電腦上也可以直接把檔案拖進來</span></div></label>
+<label class="sw"><input type="checkbox" id="overwrite"><span class="knob"></span><span><b>覆蓋已經填好的數字</b><small>平常不用開。這一期想全部重新填一次時才打開。</small></span></label>
 <button class="go" id="btnRun" disabled>開始更新</button>
 <p class="note">大約需要 5～6 分鐘，跑的時候請不要關掉或離開這個頁面。</p>
-<div id="progBox" hidden>
+</div>
+
+<div class="panel" id="progBox" hidden>
 <ol class="steps" id="steps">
-<li data-s="0">1. 準備<small>請稍候</small></li>
-<li data-s="1">2. 抓露天<small id="elapsed">約 5 分鐘</small></li>
-<li data-s="2">3. 填表<small>完成後可下載</small></li>
+<li data-s="0">準備<small>請稍候</small></li>
+<li data-s="1">抓露天<small id="elapsed">約 5 分鐘</small></li>
+<li data-s="2">填表<small>完成後可下載</small></li>
 </ol>
 <div class="bar" id="bar"><div></div></div>
 <div class="phase" id="phase"></div>
-<div id="log" class="log" hidden></div>
+<div id="log" class="log"></div>
 </div>
-</section>
 
-<section id="resultCard" hidden>
+<div class="panel" id="resultCard" hidden>
 <div id="result"></div>
 <div id="downloads"></div>
-</section>
+</div>
 </main>
 
 <script>
@@ -134,7 +140,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=11');
+  worker = new Worker('worker.js?v=12');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();
@@ -196,7 +202,7 @@ function showFile() {
   const f = $('file').files[0];
   $('drop').classList.toggle('has', !!f);
   $('dropTitle').textContent = f ? f.name : '點這裡選擇 Excel 檔';
-  $('dropSub').textContent = f ? '點一下可以換別的檔案' : '或把檔案拖進這個框';
+  $('dropSub').textContent = f ? '點一下可以換別的檔案' : '電腦上也可以直接把檔案拖進來';
   updateBtn();
 }
 $('file').onchange = showFile;
@@ -242,7 +248,7 @@ function showResult(res, files) {
     ['p', '新增一週最新商品', n('new')],
   ];
   $('result').innerHTML = '<p class="done">更新完成</p>' +
-    '<table class="legend"><tbody>' + rows.map((x) => '<tr><td><span class="chip ' + x[0] + '"></span>' + x[1] + '</td><td class="n">' + x[2] + '</td></tr>').join('') + '</tbody></table>' +
+    '<table class="legend"><tbody>' + rows.map((x) => '<tr><td class="l"><span class="chip ' + x[0] + '"></span><span>' + x[1] + '</span></td><td class="n">' + x[2] + '</td></tr>').join('') + '</tbody></table>' +
     '';
   const box = $('downloads');
   box.innerHTML = '';
@@ -251,7 +257,7 @@ function showResult(res, files) {
     a.className = 'dl';
     a.href = URL.createObjectURL(new Blob([f.bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     a.download = f.name;
-    a.textContent = '下載更新後的表格';
+    a.textContent = '下載填好的表格';
     box.appendChild(a);
   }
   $('resultCard').hidden = false;
