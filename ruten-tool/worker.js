@@ -23,17 +23,7 @@ async function init() {
   ]);
   py.unpackArchive(bundle, 'zip', { extractDir: '/app' });
   py.FS.writeFile('/app/runner.py', runner);
-  post('phase', { key: 'data', text: '讀取露天資料…' });
-  const [store, full, desc] = await Promise.all([
-    fetchBytes('data/store_items.json?v=' + Date.now(), '露天資料'),
-    fetchBytes('data/full_store.json?v=' + Date.now(), '露天資料'),
-    fetchBytes('data/desc.json?v=' + Date.now(), '露天資料'),
-  ]);
-  py.FS.mkdirTree('/data');
-  py.FS.writeFile('/data/store_items.json', store);
-  py.FS.writeFile('/data/full_store.json', full);
-  py.FS.writeFile('/data/desc.json', desc);
-  py.runPython("import sys\nsys.path.insert(0, '/app')\nimport runner\nrunner.load_data('/data/full_store.json', '/data/desc.json')");
+  py.runPython("import sys\nsys.path.insert(0, '/app')\nimport runner");
   post('ready');
 }
 
@@ -53,7 +43,7 @@ self.onmessage = async (e) => {
     py.globals.set('args', py.toPy({ src, dst, overwrite: !!msg.overwrite, proxy: msg.proxy || '' }));
     if (msg.proxy) post('phase', { key: 'fetch', text: '即時從露天抓資料…' });
     const out = JSON.parse(py.runPython(
-      "import runner\nrunner.enable_live(args['proxy']) if args['proxy'] else runner.disable_live()\nrunner.run(args['src'], args['dst'], '/data/store_items.json', args['overwrite'], lambda m: js_log(str(m)))"
+      "import runner\nrunner.enable_live(args['proxy']) if args['proxy'] else runner.disable_live()\nrunner.run(args['src'], args['dst'], None, args['overwrite'], lambda m: js_log(str(m)))"
     ));
     const files = out.outputs.map((p) => ({ name: p.split('/').pop(), bytes: py.FS.readFile(p) }));
     post('done', { res: out.res, files }, files.map((f) => f.bytes.buffer));

@@ -37,30 +37,11 @@ ul.sum li{margin:2px 0}
 <body>
 <main>
 <h1>露天庫存更新</h1>
-<p class="sub">選擇表格後，自動把露天 tokyocomics2009 的庫存、銷售填進第 1 列最右邊那一期。表格只在你的瀏覽器裡處理，不會上傳。</p>
-
-<section class="card">
-<h2>露天資料</h2>
-<div id="dataStatus">讀取中…</div>
-<div id="refreshBox" class="muted" style="margin-top:8px">
-GitHub 每天 07:47、13:47 會自動抓一次。要抓最新的：打開
-<a id="runLink" target="_blank" rel="noopener" href="https://github.com/Rouan1114/inventory/actions/workflows/ruten-fetch.yml">這個頁面</a>
-按「Run workflow」，再回來按下面的按鈕等它完成。
-</div>
-<div class="row" style="margin-top:10px"><button id="btnWatch" class="ghost">我已按下重新抓取</button></div>
-<div id="watchBox" hidden>
-<div class="bar run" id="watchBar"><div></div></div>
-<div id="watchText" class="muted"></div>
-</div>
-</section>
+<p class="sub">選擇表格後，當場從露天 tokyocomics2009 抓最新的庫存、銷售，填進第 1 列最右邊那一期。表格只在你的瀏覽器裡處理，不會上傳。</p>
 
 <section class="card">
 <h2>更新表格</h2>
-<div id="modeBox" style="margin-bottom:12px">
-<label class="chk" style="margin-top:0"><input type="radio" name="mode" value="live" id="modeLive">即時從露天抓（約 5～6 分鐘，數字最新）</label>
-<label class="chk" style="margin-top:4px"><input type="radio" name="mode" value="cached" id="modeCached">用上面排程抓好的資料（快，但不是最新）</label>
-<div id="liveOff" class="muted" hidden>即時抓取還沒設定好，目前只能用排程資料。</div>
-</div>
+<p class="muted" style="margin-top:0">按下「開始更新」後，會當場從露天抓最新資料（約 5～6 分鐘），再填進表格。</p>
 <input type="file" id="file" accept=".xlsx">
 <label class="chk"><input type="checkbox" id="overwrite">覆蓋已經手動填好的格子</label>
 <div class="row" style="margin-top:12px"><button id="btnRun" disabled>開始更新</button></div>
@@ -82,83 +63,9 @@ GitHub 每天 07:47、13:47 會自動抓一次。要抓最新的：打開
 {
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const STATUS_API = 'https://api.github.com/repos/Rouan1114/inventory/contents/ruten-tool/data/status.json?ref=main';
 const PROXY = 'https://ruten-proxy.chenrouan211.workers.dev';
-let status = null;
 let workerReady = false;
 let running = false;
-
-function ago(ts) {
-  const m = Math.round((Date.now() / 1000 - ts) / 60);
-  if (m < 1) return '剛剛';
-  if (m < 60) return m + ' 分鐘前';
-  const h = Math.floor(m / 60);
-  if (h < 24) return h + ' 小時 ' + (m % 60) + ' 分鐘前';
-  return Math.floor(h / 24) + ' 天前';
-}
-
-function showStatus() {
-  if (!status) {
-    $('dataStatus').innerHTML = '<span class="bad">還沒有露天資料。</span>請先按上面的方法抓一次。';
-    return;
-  }
-  const old = Date.now() / 1000 - status.updated_ts > 12 * 3600;
-  $('dataStatus').innerHTML = '最後更新：<b>' + esc(status.updated) + '</b>（' + ago(status.updated_ts) + '）' +
-    (old ? ' <span class="warn">資料有點舊</span>' : '') +
-    '<div class="muted">分類商品 ' + esc(status.store_items) + ' 筆，整個賣場 ' + esc(status.full_store) + ' 筆</div>';
-}
-
-async function loadStatus() {
-  try {
-    const r = await fetch('data/status.json?v=' + Date.now(), { cache: 'no-store' });
-    status = r.ok ? await r.json() : null;
-  } catch (e) {
-    status = null;
-  }
-  showStatus();
-}
-
-async function apiStatus() {
-  const r = await fetch(STATUS_API, { headers: { Accept: 'application/vnd.github.raw+json' }, cache: 'no-store' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
-}
-
-$('btnWatch').onclick = () => {
-  $('btnWatch').disabled = true;
-  $('watchBox').hidden = false;
-  const startTs = status ? status.updated_ts : 0;
-  const expect = Math.max(180, (status && status.seconds) || 480) + 60;
-  const t0 = Date.now();
-  const bar = $('watchBar').firstElementChild;
-  const tick = setInterval(() => {
-    const s = (Date.now() - t0) / 1000;
-    bar.style.width = Math.min(95, (s / expect) * 100) + '%';
-    $('watchText').textContent = 'GitHub 抓取中，已經過 ' + Math.floor(s / 60) + ' 分 ' + Math.floor(s % 60) + ' 秒（通常約 ' + Math.round(expect / 60) + ' 分鐘）';
-  }, 1000);
-  const poll = setInterval(async () => {
-    try {
-      const st = await apiStatus();
-      if (st.updated_ts > startTs) {
-        clearInterval(tick);
-        clearInterval(poll);
-        status = st;
-        bar.style.width = '100%';
-        $('watchBar').classList.remove('run');
-        $('watchText').innerHTML = '<span class="ok">抓取完成！</span>現在可以更新表格了。';
-        $('btnWatch').disabled = false;
-        showStatus();
-        resetWorker();
-      }
-    } catch (e) {}
-    if (Date.now() - t0 > 40 * 60 * 1000) {
-      clearInterval(tick);
-      clearInterval(poll);
-      $('watchText').innerHTML = '<span class="bad">等太久了。</span>請到 GitHub 的 Actions 頁面看看有沒有出錯。';
-      $('btnWatch').disabled = false;
-    }
-  }, 20000);
-};
 
 const PHASES = { load: [5, '載入執行環境（第一次比較久）'], code: [25, '載入比對程式'], data: [35, '讀取露天資料'], run: [50, '比對、填表中'], fetch: [40, '即時從露天抓資料（約 5 分鐘）'] };
 let fetchTimer = null;
@@ -185,7 +92,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=5');
+  worker = new Worker('worker.js?v=6');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();
@@ -211,7 +118,7 @@ function onWorker(e) {
     updateBtn();
   } else if (m.type === 'log') {
     addLog(m.text);
-    if (m.text.includes('讀取表格')) { stopFetchTimer(); cur = Math.max(cur, PROXY && liveMode() ? 80 : 55); }
+    if (m.text.includes('讀取表格')) { stopFetchTimer(); cur = Math.max(cur, 80); }
     else if (m.text.includes('比對中')) cur = Math.max(cur, 65);
     else cur = Math.min(95, cur + 1);
     setProg(cur, m.text.length < 40 ? m.text : null);
@@ -252,10 +159,10 @@ $('btnRun').onclick = async () => {
   $('log').textContent = '';
   $('log').hidden = true;
   $('bar').classList.add('run');
-  cur = workerReady ? 50 : 5;
-  setProg(cur, workerReady ? '比對、填表中…' : '載入執行環境（第一次比較久）…');
+  cur = workerReady ? 40 : 5;
+  setProg(cur, workerReady ? '即時從露天抓資料…' : '載入執行環境（第一次比較久）…');
   const bytes = await f.arrayBuffer();
-  worker.postMessage({ type: 'run', name: f.name, bytes, overwrite: $('overwrite').checked, proxy: liveMode() ? PROXY : '' }, [bytes]);
+  worker.postMessage({ type: 'run', name: f.name, bytes, overwrite: $('overwrite').checked, proxy: PROXY }, [bytes]);
 };
 
 function showResult(res, files) {
@@ -285,16 +192,6 @@ function showResult(res, files) {
   $('resultCard').scrollIntoView({ behavior: 'smooth' });
 }
 
-function liveMode() { return !!PROXY && $('modeLive').checked; }
-if (PROXY) {
-  $('modeLive').checked = true;
-} else {
-  $('modeLive').disabled = true;
-  $('modeCached').checked = true;
-  $('liveOff').hidden = false;
-}
-
-loadStatus();
 startWorker();
 }
 </script>
