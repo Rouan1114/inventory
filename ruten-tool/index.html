@@ -92,7 +92,7 @@ function resetWorker() {
 }
 
 function startWorker() {
-  worker = new Worker('worker.js?v=9');
+  worker = new Worker('worker.js?v=10');
   worker.onmessage = onWorker;
   worker.postMessage({ type: 'init' });
   updateBtn();

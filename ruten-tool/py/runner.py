@@ -134,8 +134,42 @@ def _skip_ranges(ws, last_row):
     return ranges
 
 
+ROWINFO = {}
+
+
+def _as_day(v):
+    if isinstance(v, datetime):
+        return v.date()
+    try:
+        from datetime import date as _d
+        if isinstance(v, _d):
+            return v
+    except Exception:
+        pass
+    return None
+
+
+def _collect_rowinfo(ws, last_row, rows):
+    ROWINFO.clear()
+    dcols = [c for c in range(1, ws.max_column + 1) if isinstance(ws.cell(1, c).value, datetime)]
+    if len(dcols) < 2:
+        return
+    psales = dcols[-2] + 1
+    for row in rows:
+        r = row['row']
+        day = _as_day(ws.cell(r, 8).value)
+        if day is None and row.get('kind') == 'sea':
+            day = _as_day(ws.cell(r - 1, 8).value)
+        sold = ws.cell(r, psales).value
+        ROWINFO[row['name'], row.get('kind'), row.get('price')] = {
+            'day': day,
+            'sold': sold if isinstance(sold, (int, float)) and not isinstance(sold, bool) else None,
+        }
+
+
 def read_rows(ws, last_row):
     rows = _orig_read_rows(ws, last_row)
+    _collect_rowinfo(ws, last_row, rows)
     ranges = _skip_ranges(ws, last_row)
     SKIPPED[:] = ranges
     return [row for row in rows if not any(a <= row['row'] <= b for a, b in ranges)]
@@ -264,34 +298,77 @@ def _link(it):
 _best = F.best
 
 
+def _cand_days(items):
+    need = [it['id'] for it in items if it['id'] not in DESC]
+    if need:
+        try:
+            got = _orig_fetch_desc(need) if PROXY else {}
+            for k, v in got.items():
+                DESC[k] = v
+        except Exception:
+            pass
+    out = {}
+    for it in items:
+        v = DESC.get(it['id'])
+        out[it['id']] = v[1].date() if v and v[1] else None
+    return out
+
+
 def best(row, pool):
     item, sc, note = _best(row, pool)
     if item is not None or not isinstance(pool, LivePool):
         return item, sc, note
+    info = ROWINFO.get((row['name'], row.get('kind'), row.get('price')), {})
     rcore = F.norm(F.core(_clean(row['name'])))
     rdig = F.digits(F.core(row['name']))
     rprice = _num(row.get('price'))
     kind = row.get('kind')
     cands = []
+    seen_ids = set()
     for it in pool:
-        if rprice is not None and _num(it.get('price')) != rprice:
+        if it['id'] in seen_ids:
             continue
+        seen_ids.add(it['id'])
         air = F.is_air(it.get('name') or '')
         if kind == 'air' and not air:
             continue
         if kind == 'sea' and air:
             continue
-        if not rdig <= F.digits(it.get('name') or ''):
-            continue
         s = F.sim(rcore, F.norm(F.core(_clean(it.get('name') or '')))) or 0
-        if s >= 0.35:
-            cands.append((s, it))
+        if s >= 0.3:
+            cands.append([s, it])
+    if not cands:
+        return item, sc, note
     cands.sort(key=lambda x: -x[0])
-    if cands and (len(cands) == 1 or cands[0][0] - cands[1][0] >= 0.15):
-        s, it = cands[0]
-        return it, s, '可能改名，短關鍵字找到：' + _link(it)
-    if cands:
-        return None, sc, (note or '') + '；疑似改名請確認：' + ' / '.join(_link(it) for s, it in cands[:3])
+    cands = cands[:6]
+    days = _cand_days([it for s, it in cands]) if info.get('day') else {}
+    strong, medium, weak = [], [], []
+    for s, it in cands:
+        same_price = rprice is not None and _num(it.get('price')) == rprice
+        iday = days.get(it['id'])
+        if info.get('day') is not None and iday is not None and iday != info['day']:
+            continue
+        same_day = info.get('day') is not None and iday == info['day']
+        psold = info.get('sold')
+        isold = it.get('sold')
+        same_sold = psold is not None and isold is not None and isold == psold
+        sold_ok = psold is None or isold is None or isold >= psold
+        if same_day and same_price and same_sold:
+            strong.append((s, it, '出版日、售價、銷售都一樣'))
+        elif same_day and sold_ok and s >= 0.35 and (same_price or rdig <= F.digits(it.get('name') or '')):
+            medium.append((s, it, '出版日一樣' + ('、售價一樣' if same_price else '、售價不同（可能改價）')))
+        elif same_price and sold_ok and s >= 0.35 and rdig <= F.digits(it.get('name') or ''):
+            weak.append((s, it, '售價一樣、名稱相似'))
+    for group in (strong, medium):
+        if len(group) == 1 or (len(group) > 1 and group[0][0] - group[1][0] >= 0.15):
+            s, it, why = group[0]
+            return it, max(s, F.NAME_MIN), f'可能改名（{why}）：' + _link(it)
+    if len(weak) == 1 and not (strong or medium):
+        s, it, why = weak[0]
+        return it, max(s, F.NAME_MIN), f'可能改名（{why}）：' + _link(it)
+    top = (strong + medium + weak)[:3]
+    if top:
+        return None, sc, (note or '') + '；疑似改名請確認：' + ' / '.join(f'{_link(it)}〔{why}〕' for s, it, why in top)
     return item, sc, note
 
 
@@ -394,7 +471,30 @@ def disable_live():
     F.fetch_desc = fetch_desc
 
 
+_ORIG_SECTIONS = {k: list(v) for k, v in fs.SECTION_CATEGORIES.items()}
+
+
+def align_sections(src, log):
+    import openpyxl
+    wb = openpyxl.load_workbook(src, read_only=False)
+    ws = wb.active
+    sheet_secs = []
+    for row in _orig_read_rows(ws, ws.max_row):
+        if row['section'] not in sheet_secs:
+            sheet_secs.append(row['section'])
+    fs.SECTION_CATEGORIES.clear()
+    for k, v in _ORIG_SECTIONS.items():
+        name = k
+        if k not in sheet_secs:
+            hits = [x for x in sheet_secs if x and (x in k or k in x)]
+            if len(hits) == 1:
+                name = hits[0]
+                log(f'分區名稱對應：程式的「{k}」= 表格的「{name}」')
+        fs.SECTION_CATEGORIES[name] = [c for c in v if not _skip_cat(c)]
+
+
 def run(src, dst, store_path, overwrite, log):
+    align_sections(src, log)
     for p in glob.glob(os.path.join(os.path.dirname(dst), '*')):
         if p != src:
             os.remove(p)
